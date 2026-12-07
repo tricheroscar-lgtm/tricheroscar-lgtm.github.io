@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["9L5Q588X35.com.thomasricher.onyx"],
+        "components": [
+          { "/": "/i/*", "comment": "Invitations : ouvre l'app si elle est installée, sinon la page web." }
+        ]
+      }
+    ]
+  }
+}
