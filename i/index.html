@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invitation Onyx</title>
+<meta name="description" content="Rejoins ton groupe sur Onyx et indique quand tu es libre, sans installer l'app.">
+<meta name="robots" content="noindex">
+<meta name="apple-itunes-app" content="app-id=6758401213">
+<meta property="og:title" content="Tu es invité sur Onyx">
+<meta property="og:description" content="Indique quand tu es libre : Onyx trouve le créneau où tout le groupe est disponible.">
+<style>
+  :root {
+    --surface: #FFFFFF; --surface-raised: #F5F5F4; --ink: #0B0B0D; --ink-muted: #6B6B70;
+    --line: #E4E4E2; --accent: #1F7A5A; --on-accent: #FFFFFF; --accent-soft: #E6F2EC;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #0B0B0D; --surface-raised: #17171A; --ink: #F5F5F4; --ink-muted: #9A9AA0;
+      --line: #2A2A2E; --accent: #4CC38A; --on-accent: #0B0B0D; --accent-soft: #12291F;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+    font: 17px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 120px; }
+  .brand { font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+  h1 { font-size: 28px; line-height: 1.2; font-weight: 600; margin: 16px 0 8px; }
+  p, .muted { color: var(--ink-muted); margin: 0 0 16px; }
+  .detail { font-size: 15px; }
+  label { display: block; font-weight: 600; margin: 24px 0 8px; }
+  input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--surface-raised);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; min-height: 48px; }
+  input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .primary { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(16px, env(safe-area-inset-bottom));
+    width: calc(100% - 32px); max-width: 528px; height: 52px; border: 0; border-radius: 26px;
+    background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+  .primary:disabled { opacity: .45; cursor: default; }
+  .link { background: none; border: 0; padding: 12px 0; min-height: 44px; font: inherit; color: var(--accent);
+    font-weight: 600; cursor: pointer; }
+  .notice { background: var(--surface-raised); border-radius: 12px; padding: 12px 16px; margin: 16px 0; font-size: 15px; }
+  .app { display: flex; gap: 16px; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0; margin: 24px 0; font-size: 15px; }
+  .app a { color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; padding: 12px 0; }
+  .day { margin-top: 24px; }
+  .day-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
+  .day-head h2 { font-size: 17px; font-weight: 600; margin: 0; }
+  .cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-top: 8px; }
+  .cell { min-height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); font: 15px/1 inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .cell[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  footer { margin-top: 48px; font-size: 15px; }
+  footer a { color: var(--ink-muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Onyx</div>
+
+  <section id="loading"><p style="margin-top:24px">Un instant…</p></section>
+
+  <section id="error" hidden>
+    <h1>Ce lien ne marche pas.</h1>
+    <p id="error-text">Demande un nouveau lien à la personne qui t'a invité.</p>
+  </section>
+
+  <section id="welcome" hidden>
+    <h1 id="welcome-title">Tu es invité.</h1>
+    <p>Onyx trouve le créneau où tout le groupe est libre. Les autres voient seulement «&nbsp;Disponible&nbsp;» ou «&nbsp;Occupé&nbsp;».</p>
+    <label for="name">Ton prénom</label>
+    <input id="name" type="text" autocomplete="given-name" maxlength="40" enterkeyhint="go">
+    <p class="detail" style="margin-top:8px">Pas besoin d'installer l'app ni de créer un compte.</p>
+    <button class="primary" id="join" disabled>Rejoindre</button>
+  </section>
+
+  <section id="waiting" hidden>
+    <h1>C'est noté.</h1>
+    <p id="waiting-text">Tu fais partie du groupe. Quand une recherche de créneau sera lancée, reviens sur ce lien pour dire quand tu es libre.</p>
+  </section>
+
+  <section id="pick" hidden>
+    <h1 id="pick-title">Quand es-tu libre ?</h1>
+    <p id="pick-text"></p>
+    <div id="days"></div>
+    <div class="notice" id="pick-notice">Ton agenda n'est pas lu : seuls les créneaux que tu coches comptent. Ce que tu laisses vide est considéré comme occupé.</div>
+    <button class="link" id="none" type="button">Je ne suis libre à aucun de ces moments</button>
+    <button class="primary" id="send" disabled>Coche au moins un créneau</button>
+  </section>
+
+  <section id="done" hidden>
+    <h1>Merci, c'est envoyé.</h1>
+    <p id="done-text">Dès que tout le monde a répondu, Onyx propose le créneau commun.</p>
+    <button class="link" id="edit">Modifier mes disponibilités</button>
+  </section>
+
+  <div class="app" id="app-banner" hidden>
+    <span>Avec l'app, tes disponibilités se mettent à jour toutes seules depuis ton agenda.</span>
+    <a href="https://apps.apple.com/app/id6758401213">Installer</a>
+  </div>
+
+  <footer>
+    <a href="/confidentialite.html">Confidentialité</a> · <a href="/cgu.html">CGU</a>
+    <span id="delete-wrap" hidden> · <button class="link" id="delete" style="color:var(--ink-muted);font-weight:400;padding:0">Supprimer mes données</button></span>
+  </footer>
+</main>
+
+<script type="module">
+const SUPABASE_URL = 'https://cnjuucefofpybdkzesed.supabase.co';
+// Clé publique (publishable) : elle ne donne que les droits définis par les policies RLS.
+const SUPABASE_KEY = 'sb_publishable_uTBivoqdcqzJUNjDMoIsig_bd0v3v8C';
+const STORAGE_KEY = 'onyx-web-guest';
+
+// Client minimal (API REST de Supabase, sans bibliothèque) : seuls les appels utiles
+// à la page, et aucun script tiers chargé.
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { return null; } },
+  set(session) { try { session ? localStorage.setItem(STORAGE_KEY, JSON.stringify(session)) : localStorage.removeItem(STORAGE_KEY); } catch {} },
+};
+
+async function call(path, { method = 'POST', body, token, prefer } = {}) {
+  const headers = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (prefer) headers.Prefer = prefer;
+  const response = await fetch(SUPABASE_URL + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!response.ok) return { data: null, error: { message: data?.message ?? data?.msg ?? data?.error ?? String(response.status) } };
+  return { data, error: null };
+}
+
+function keep(data) {
+  const session = { access_token: data.access_token, refresh_token: data.refresh_token,
+    expires_at: data.expires_at ?? Math.floor(Date.now() / 1000) + data.expires_in, user: { id: data.user.id } };
+  store.set(session);
+  return session;
+}
+
+/** Session valide (rafraîchie si besoin), ou null. */
+async function currentSession() {
+  const session = store.get();
+  if (!session) return null;
+  if (session.expires_at - 60 > Date.now() / 1000) return session;
+  const { data, error } = await call('/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: session.refresh_token } });
+  if (error) { store.set(null); return null; }
+  return keep(data);
+}
+
+const token = async () => (await currentSession())?.access_token;
+
+const supabase = {
+  auth: {
+    async getSession() { return { data: { session: await currentSession() } }; },
+    async signInAnonymously() {
+      const { data, error } = await call('/auth/v1/signup', { body: { data: {} } });
+      return error ? { data: null, error } : { data: { session: keep(data) }, error: null };
+    },
+    async signOut() {
+      const t = await token();
+      if (t) await call('/auth/v1/logout', { token: t });
+      store.set(null);
+    },
+  },
+  async rpc(name, params = {}) { return call(`/rest/v1/rpc/${name}`, { body: params, token: await token() }); },
+  functions: {
+    async invoke(name, { body } = {}) { return call(`/functions/v1/${name}`, { body: body ?? {}, token: await token() }); },
+  },
+  async profileName(id) {
+    const { data, error } = await call(`/rest/v1/profiles?select=first_name&id=eq.${encodeURIComponent(id)}`, { method: 'GET', token: await token() });
+    return { data: data?.[0] ?? null, error };
+  },
+  async insertProfile(row) {
+    return call('/rest/v1/profiles', { body: row, token: await token(), prefer: 'return=minimal' });
+  },
+};
+
+const CELL_MIN = 30;
+const DAY_MS = 86400000;
+const PERIOD_MINUTES = { anytime: [0, 1440], morning: [480, 720], midday: [720, 840], evening: [1080, 1380] };
+// « N'importe quand » : on n'affiche que 7:00 – 23:00, le reste compte comme occupé.
+const ANYTIME_DISPLAY = [420, 1380];
+
+const $ = (id) => document.getElementById(id);
+const code = new URLSearchParams(location.search).get('c')?.trim();
+let request = null;
+let selected = new Set();
+
+function show(id) {
+  for (const s of ['loading', 'error', 'welcome', 'waiting', 'pick', 'done']) $(s).hidden = s !== id;
+  $('app-banner').hidden = !['waiting', 'pick', 'done'].includes(id);
+}
+function fail(text) { if (text) $('error-text').textContent = text; show('error'); }
+
+// --- Dates à l'heure de l'organisateur (décalage UTC fixe, comme le moteur) ---
+const localDate = (ms) => new Date(ms + request.utc_offset_minutes * 60000);
+const startOfLocalDay = (ms) => {
+  const off = request.utc_offset_minutes * 60000;
+  return Math.floor((ms + off) / DAY_MS) * DAY_MS - off;
+};
+const dayLabel = (ms) => localDate(ms).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const timeLabel = (ms) => localDate(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+
+function dailyWindows() {
+  const range = { start: Date.parse(request.range_start), end: Date.parse(request.range_end) };
+  const excluded = new Set(request.excluded_weekdays ?? []);
+  let bounds = request.period === 'custom'
+    ? [Math.max(0, request.window_start_min ?? 0), Math.min(1440, request.window_end_min ?? 0)]
+    : PERIOD_MINUTES[request.period] ?? PERIOD_MINUTES.anytime;
+  if (request.period === 'anytime') bounds = ANYTIME_DISPLAY;
+  const days = [];
+  for (let day = startOfLocalDay(range.start); day < range.end; day += DAY_MS) {
+    const weekday = localDate(day).getUTCDay() + 1; // 1 = dimanche, comme Swift
+    if (excluded.has(weekday)) continue;
+    const start = Math.max(day + bounds[0] * 60000, range.start);
+    const end = Math.min(day + bounds[1] * 60000, range.end);
+    if (end > start) days.push({ day, start, end });
+  }
+  return days;
+}
+
+function renderGrid() {
+  const container = $('days');
+  container.replaceChildren();
+  for (const w of dailyWindows()) {
+    const section = document.createElement('div');
+    section.className = 'day';
+    const head = document.createElement('div');
+    head.className = 'day-head';
+    const h = document.createElement('h2');
+    h.textContent = dayLabel(w.day).replace(/^./, (c) => c.toUpperCase());
+    const all = document.createElement('button');
+    all.className = 'link';
+    all.type = 'button';
+    head.append(h, all);
+    const cells = document.createElement('div');
+    cells.className = 'cells';
+    const keys = [];
+    const first = Math.ceil(w.start / (CELL_MIN * 60000)) * CELL_MIN * 60000;
+    for (let t = first; t + CELL_MIN * 60000 <= w.end; t += CELL_MIN * 60000) {
+      const key = String(t);
+      keys.push(key);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cell';
+      b.textContent = timeLabel(t);
+      b.setAttribute('aria-pressed', selected.has(key));
+      b.setAttribute('aria-label', `${dayLabel(t)} ${timeLabel(t)} – ${timeLabel(t + CELL_MIN * 60000)}`);
+      b.onclick = () => { toggle(key); b.setAttribute('aria-pressed', selected.has(key)); refreshAll(); };
+      cells.append(b);
+    }
+    const refreshAll = () => {
+      const full = keys.every((k) => selected.has(k));
+      all.textContent = full ? 'Tout retirer' : 'Tout cocher';
+      updateSend();
+    };
+    all.onclick = () => {
+      const full = keys.every((k) => selected.has(k));
+      for (const k of keys) full ? selected.delete(k) : selected.add(k);
+      cells.querySelectorAll('.cell').forEach((c, i) => c.setAttribute('aria-pressed', selected.has(keys[i])));
+      refreshAll();
+    };
+    refreshAll();
+    section.append(head, cells);
+    container.append(section);
+  }
+}
+
+function toggle(key) { selected.has(key) ? selected.delete(key) : selected.add(key); }
+function updateSend() {
+  $('send').disabled = selected.size === 0;
+  $('send').textContent = selected.size === 0 ? 'Coche au moins un créneau' : 'Envoyer mes disponibilités';
+}
+
+/** Les cases cochées, regroupées en plages continues. */
+function freeRanges() {
+  const starts = [...selected].map(Number).sort((a, b) => a - b);
+  const ranges = [];
+  for (const s of starts) {
+    const e = s + CELL_MIN * 60000;
+    const last = ranges[ranges.length - 1];
+    if (last && last.end === s) last.end = e; else ranges.push({ start: s, end: e });
+  }
+  return ranges.map((r) => ({ start_at: new Date(r.start).toISOString(), end_at: new Date(r.end).toISOString() }));
+}
+
+function durationLabel(min) {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`;
+}
+
+async function loadRequests(groupId, organizer) {
+  const { data, error } = await supabase.rpc('guest_open_requests');
+  if (error) return fail('Impossible de charger la recherche. Réessaie dans un instant.');
+  request = (data ?? []).find((r) => r.group_id === groupId) ?? null;
+  if (!request) {
+    if (organizer) $('waiting-text').textContent = `Tu fais partie du groupe. Quand ${organizer} lancera une recherche de créneau, reviens sur ce lien pour dire quand tu es libre.`;
+    return show('waiting');
+  }
+  $('pick-title').textContent = `Quand es-tu libre pour « ${request.group_name} » ?`;
+  $('pick-text').textContent = `${request.organizer_first_name} cherche ${durationLabel(request.duration_min)} avec le groupe. Coche les moments où tu es libre.`;
+  if (request.i_responded) {
+    $('done-text').textContent = `${request.organizer_first_name} verra le créneau commun dès que tout le monde aura répondu.`;
+    return show('done');
+  }
+  renderGrid();
+  updateSend();
+  show('pick');
+}
+
+async function start() {
+  if (!code || !/^[a-z0-9]{4,32}$/i.test(code)) return fail();
+  let { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) return fail('Connexion impossible pour le moment. Réessaie dans un instant.');
+    session = data.session;
+  }
+  $('delete-wrap').hidden = false;
+  const { data: preview, error: previewError } = await supabase.rpc('invite_preview', { code });
+  if (previewError || !preview?.length) return fail();
+  const { group_name: groupName, organizer_first_name: organizer } = preview[0];
+  document.title = `${groupName} · Onyx`;
+
+  const { data: profile } = await supabase.profileName(session.user.id);
+  if (profile) {
+    const { data: groupId, error } = await supabase.rpc('join_group_by_code', { code });
+    if (error) return fail();
+    return loadRequests(groupId, organizer);
+  }
+
+  $('welcome-title').textContent = `${organizer} t'invite dans « ${groupName} ».`;
+  show('welcome');
+  const name = $('name');
+  name.oninput = () => { $('join').disabled = name.value.trim().length === 0; };
+  name.onkeydown = (e) => { if (e.key === 'Enter' && !$('join').disabled) $('join').click(); };
+  $('join').onclick = async () => {
+    $('join').disabled = true;
+    const { error: profileError } = await supabase.insertProfile({ id: session.user.id, first_name: name.value.trim().slice(0, 40) });
+    if (profileError) { $('join').disabled = false; return fail('Impossible d\'enregistrer ton prénom. Réessaie.'); }
+    const { data: groupId, error } = await supabase.rpc('join_group_by_code', { code });
+    if (error) return fail();
+    loadRequests(groupId, organizer);
+  };
+}
+
+$('none').onclick = () => {
+  if (!confirm('Envoyer que tu n\'es libre à aucun de ces moments ?')) return;
+  selected = new Set(); submit();
+};
+$('send').onclick = () => submit();
+
+async function submit() {
+  $('send').disabled = true;
+  const { error } = await supabase.rpc('submit_declared_availability', { p_request_id: request.request_id, p_free: freeRanges() });
+  if (error) {
+    updateSend();
+    $('pick-notice').textContent = error.message.includes('terminée')
+      ? 'Cette recherche est terminée : le créneau a déjà été choisi.'
+      : 'L\'envoi n\'a pas marché. Vérifie ta connexion et réessaie.';
+    return;
+  }
+  // Si tu es le dernier à répondre, le calcul se lance tout de suite.
+  supabase.functions.invoke('match', { body: { requestId: request.request_id } }).catch(() => {});
+  $('done-text').textContent = `${request.organizer_first_name} verra le créneau commun dès que tout le monde aura répondu.`;
+  show('done');
+}
+
+$('edit').onclick = () => { selected = new Set(); renderGrid(); updateSend(); show('pick'); };
+
+$('delete').onclick = async () => {
+  if (!confirm('Supprimer ton prénom, tes groupes et tes disponibilités ? C\'est définitif.')) return;
+  const { error } = await supabase.functions.invoke('delete-account');
+  if (error) return alert('La suppression n\'a pas marché. Réessaie dans un instant.');
+  await supabase.auth.signOut();
+  $('delete-wrap').hidden = true;
+  fail('Tes données ont été supprimées.');
+  document.querySelector('#error h1').textContent = 'C\'est fait.';
+};
+
+start().catch(() => fail('Une erreur est survenue. Recharge la page.'));
+</script>
+</body>
+</html>
