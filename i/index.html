@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Invitation Onyx</title>
-<meta name="description" content="Rejoins ton groupe sur Onyx et indique quand tu es libre, sans installer l'app.">
+<title>Invitation Cercle</title>
+<meta name="description" content="Rejoins ton groupe sur Cercle et indique quand tu es libre, sans installer l'app.">
 <meta name="robots" content="noindex">
 <meta name="apple-itunes-app" content="app-id=6758401213">
-<meta property="og:title" content="Tu es invité sur Onyx">
-<meta property="og:description" content="Indique quand tu es libre : Onyx trouve le créneau où tout le groupe est disponible.">
+<meta property="og:title" content="Tu es invité sur Cercle">
+<meta property="og:description" content="Indique quand tu es libre : Cercle trouve le créneau où tout le groupe est disponible.">
 <style>
   :root {
     --surface: #FFFFFF; --surface-raised: #F5F5F4; --ink: #0B0B0D; --ink-muted: #6B6B70;
@@ -57,7 +57,7 @@
 </head>
 <body>
 <main>
-  <div class="brand">Onyx</div>
+  <div class="brand">Cercle</div>
 
   <section id="loading"><p style="margin-top:24px">Un instant…</p></section>
 
@@ -68,7 +68,7 @@
 
   <section id="welcome" hidden>
     <h1 id="welcome-title">Tu es invité.</h1>
-    <p>Onyx trouve le créneau où tout le groupe est libre. Les autres voient seulement «&nbsp;Disponible&nbsp;» ou «&nbsp;Occupé&nbsp;».</p>
+    <p>Cercle trouve le créneau où tout le groupe est libre. Les autres voient seulement «&nbsp;Disponible&nbsp;» ou «&nbsp;Occupé&nbsp;».</p>
     <label for="name">Ton prénom</label>
     <input id="name" type="text" autocomplete="given-name" maxlength="40" enterkeyhint="go">
     <p class="detail" style="margin-top:8px">Pas besoin d'installer l'app ni de créer un compte.</p>
@@ -91,7 +91,7 @@
 
   <section id="done" hidden>
     <h1>Merci, c'est envoyé.</h1>
-    <p id="done-text">Dès que tout le monde a répondu, Onyx propose le créneau commun.</p>
+    <p id="done-text">Dès que tout le monde a répondu, Cercle propose le créneau commun.</p>
     <button class="link" id="edit">Modifier mes disponibilités</button>
   </section>
 
@@ -321,7 +321,7 @@ async function start() {
   const { data: preview, error: previewError } = await supabase.rpc('invite_preview', { code });
   if (previewError || !preview?.length) return fail();
   const { group_name: groupName, organizer_first_name: organizer } = preview[0];
-  document.title = `${groupName} · Onyx`;
+  document.title = `${groupName} · Cercle`;
 
   const { data: profile } = await supabase.profileName(session.user.id);
   if (profile) {
